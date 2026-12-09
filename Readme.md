@@ -33,7 +33,7 @@ Everything below comes with each [GitHub release](https://github.com/IPv6/Timimi
 
 1. Install the extension:
    * In Chrome-type browsers unzip `timimi-d-<version>-chrome-extension.zip`, load the folder as an unpacked extension and turn on "Allow access to file URLs" in its details.
-   * In Firefox, drag `timimi-d-<version>-firefox-extension.xpi` into Firefox, or install via about:addons > gear > Install Add-on From File. Turn on "Allow access to file URLs" in its details.
+   * In Firefox, drag `timimi-d-<version>-firefox-extension.xpi` into Firefox, or install via about:addons > gear > Install Add-on From File.
 2. Install the host program:
    * **macOS / Linux:** unpack `timimi-d-<version>-macos-silicon.tar.gz` (Apple silicon), `timimi-d-<version>-macos-intel.tar.gz` (Intel Mac) or `timimi-d-<version>-linux-<arch>.tar.gz` and run `./timimi-d-installer`. It offers Chrome, Chromium, Edge, Brave and Firefox (Enter installs for all browsers it finds), or takes them as arguments (`./timimi-d-installer chrome firefox`). For a browser started with its own `--user-data-dir`, run `./timimi-d-installer --dir <that folder>`.
    * **Windows:** run `Timimi-D-Setup-<version>.exe`. It installs for your account only (no admin rights) and registers the host with Chrome, Chromium, Edge, Brave and Firefox. Building it needs NSIS (`makensis`); without it, `dist/windows/` holds everything to run `makensis -DVERSION=<version> timimi-d.nsi` later.
