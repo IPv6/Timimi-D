@@ -15,6 +15,11 @@ jobs:
     # Go builds every system's programs from Linux, and signs the Apple silicon ones itself;
     # without Apple's lipo, macOS gets separate Apple silicon (macos-silicon) and Intel (macos-intel) packages
     runs-on: ubuntu-latest
+    env:
+      # API key from addons.mozilla.org, stored as repository secrets; without them the Firefox
+      # add-on stays unsigned (Firefox then loads it only as a temporary add-on)
+      AMO_API_KEY: ${{ secrets.AMO_API_KEY }}
+      AMO_API_SECRET: ${{ secrets.AMO_API_SECRET }}
     steps:
       - uses: actions/checkout@v5
 
@@ -38,6 +43,16 @@ jobs:
 
       - name: Build
         run: installer/build.sh "$VERSION"
+
+      - name: Sign the Firefox add-on (unlisted, so it is not shown on addons.mozilla.org)
+        if: env.AMO_API_KEY != ''
+        run: |
+          xpi="dist/timimi-d-$VERSION-firefox-extension.xpi"
+          mkdir -p dist/firefox-source dist/firefox-signed
+          unzip -q "$xpi" -d dist/firefox-source
+          npx --yes web-ext@8 sign --channel unlisted --source-dir dist/firefox-source \
+            --artifacts-dir dist/firefox-signed --api-key "$AMO_API_KEY" --api-secret "$AMO_API_SECRET"
+          mv dist/firefox-signed/*.xpi "$xpi"
 
       - name: Publish the release
         env:

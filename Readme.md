@@ -31,18 +31,20 @@ For other systems, build the host with `go build` in `host/`.
 
 Everything below comes with each [GitHub release](https://github.com/IPv6/Timimi-D/releases), or from `installer/build.sh` (needs Go 1.21+; output in `dist/`).
 
-1. Install the extension: in Chrome-type browsers unzip `timimi-d-<version>-chrome-extension.zip`, load the folder as an unpacked extension and turn on "Allow access to file URLs" in its details. In Firefox, load `timimi-d-<version>-firefox.xpi` (unsigned: a temporary add-on, or Firefox Developer Edition/Nightly).
+1. Install the extension:
+   * In Chrome-type browsers unzip `timimi-d-<version>-chrome-extension.zip`, load the folder as an unpacked extension and turn on "Allow access to file URLs" in its details.
+   * In Firefox, drag `timimi-d-<version>-firefox-extension.xpi` into Firefox, or install via about:addons > gear > Install Add-on From File. Turn on "Allow access to file URLs" in its details.
 2. Install the host program:
    * **macOS / Linux:** unpack `timimi-d-<version>-macos-silicon.tar.gz` (Apple silicon), `timimi-d-<version>-macos-intel.tar.gz` (Intel Mac) or `timimi-d-<version>-linux-<arch>.tar.gz` and run `./timimi-d-installer`. It offers Chrome, Chromium, Edge, Brave and Firefox (Enter installs for all browsers it finds), or takes them as arguments (`./timimi-d-installer chrome firefox`). For a browser started with its own `--user-data-dir`, run `./timimi-d-installer --dir <that folder>`.
    * **Windows:** run `Timimi-D-Setup-<version>.exe`. It installs for your account only (no admin rights) and registers the host with Chrome, Chromium, Edge, Brave and Firefox. Building it needs NSIS (`makensis`); without it, `dist/windows/` holds everything to run `makensis -DVERSION=<version> timimi-d.nsi` later.
 
 * The original project's site: https://ibnishak.github.io/Timimi/
-* General usage: https://ibnishak.github.io/Timimi/
+* General usage (backups, etc) is same as with Timimi: https://ibnishak.github.io/Timimi/
 
-* Pros: Standalone Tiddlywikis can be saved anywhere in the filesystem where you have permission to save files.
 * Pros: User can install and forget. No need to run a server, does not require continued user interactions
+* Pros: Standalone DifflyWikis/Tiddlywikis can be saved anywhere in the filesystem where you have permission to save files.
 * Pros: 4 different backup strategies
-* Cons: Cannot be used in android
+* Cons: Cannot be used in Android (use [Tiddloid](https://github.com/donmor/Tiddloid) instead)
 
 ### 2026: How saving works
 

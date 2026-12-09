@@ -10,7 +10,7 @@
 #   Timimi-D-Setup-<version>.exe             Windows setup, if makensis (NSIS) is installed;
 #                                            otherwise dist/windows/ holds what makensis needs
 #   timimi-d-<version>-chrome-extension.zip  for "Load unpacked" after unzipping
-#   timimi-d-<version>-firefox.xpi           unsigned Firefox add-on
+#   timimi-d-<version>-firefox-extension.xpi unsigned Firefox add-on
 # The version is written into the packaged extensions' manifests.
 # Needs Go 1.21+. Usage: installer/build.sh [version]   (default: the extension's version)
 set -eu
@@ -81,5 +81,5 @@ package_extension() {
   echo "built ${2#$root/}"
 }
 package_extension addon-chrome "$dist/timimi-d-$version-chrome-extension.zip"
-package_extension addon-firefox "$dist/timimi-d-$version-firefox.xpi"
+package_extension addon-firefox "$dist/timimi-d-$version-firefox-extension.xpi"
 rm -rf "$dist/tmp"
