@@ -21,7 +21,7 @@ const chrometmpl = `{
   	"description": "Native messaging host to save TW5",
   	"path": "{{.Exec}}",
   	"type": "stdio",
-	"allowed_origins": ["chrome-extension://mnggafnmmhdoplbffagjihajeeikgbcg/"]
+	"allowed_origins": ["chrome-extension://mnggafnmmhdoplbffagjihajeeikgbcg/", "chrome-extension://agidmgmlefjhipghjcnhajklenplpmne/"]
 }`
 
 const firefoxtmpl = `{

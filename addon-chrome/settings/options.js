@@ -1,36 +1,27 @@
+// The same file works in Chrome (chrome.*) and Firefox (browser.*)
+const api = globalThis.browser ?? globalThis.chrome;
+const FIELDS = { bpath: "", bstrategy: "none", tohrecent: "5", tohlevel: "8", psint: "10", tint: "4", fint: "5" };
+
 function saveOptions(e) {
   e.preventDefault();
-  chrome.storage.sync.set({
-    bpath: document.querySelector("#bpath").value,
-    bstrategy: document.querySelector("#bstrategy").value,
-    tohrecent: document.querySelector("#tohrecent").value,
-    tohlevel: document.querySelector("#tohlevel").value,
-    psint: document.querySelector("#psint").value,
-    tint: document.querySelector("#tint").value,
-    fint: document.querySelector("#fint").value,
-  });
-  
-  chrome.notifications.create({
-    "type": "basic",
-    "title": "Timimi preferences SAVED",
-    "iconUrl": chrome.runtime.getURL("icons/icon16.png"),
-    "message": "Please reload the TW5 chrome tabs for the new preferences to take effect"
+  const values = {};
+  for (const key in FIELDS) values[key] = document.querySelector("#" + key).value;
+  api.storage.sync.set(values).then(() => {
+    const icons = api.runtime.getManifest().icons || {};
+    api.notifications.create({
+      "type": "basic",
+      "title": "Timimi preferences SAVED",
+      "iconUrl": api.runtime.getURL(Object.values(icons)[0] || ""),
+      "message": "They apply from the next save on"
+    });
   });
 }
 
 function restoreOptions() {
-  chrome.storage.sync.get(["bpath", "bstrategy", "tohrecent", "tohlevel", "psint", "tint", "fint" ], function(result) {
-    document.querySelector("#bpath").value = result.bpath || "";
-    document.querySelector("#bstrategy").value = result.bstrategy || "none";
-    document.querySelector("#tohrecent").value = result.tohrecent || "5";
-    document.querySelector("#tohlevel").value = result.tohlevel || "8";
-    document.querySelector("#psint").value = result.psint || "10";
-    document.querySelector("#tint").value = result.tint || "4";
-    document.querySelector("#fint").value = result.fint || "5";
-  })
-  if (chrome.runtime.lastError) {
-    console.log(`Error: ${error}`);
-  }
+  api.storage.sync.get(Object.keys(FIELDS)).then(result => {
+    for (const key in FIELDS) document.querySelector("#" + key).value = result[key] || FIELDS[key];
+    output.innerHTML = slider.value;
+  }, error => console.log(`Error: ${error}`));
 }
 
 document.addEventListener("DOMContentLoaded", restoreOptions);

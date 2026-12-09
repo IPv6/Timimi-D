@@ -1,136 +1,45 @@
-var idGenerator = 1;
-var timimisettings = {};
-var tlast = new Date();
+// Timimi, between the page and the extension (content script in the extension's own world).
+// Takes saves from the page and passes them to background.js; the page itself never gets
+// extension APIs. Which file is written is decided in background.js from the page's own address.
+const api = globalThis.browser ?? globalThis.chrome;
+const send = (text, path) => Promise.resolve(api.runtime.sendMessage({ type: 'timimi-save', text, path }))
+  .then(answer => answer || { ok: false, error: 'no answer from the extension' }, error => ({ ok: false, error: error.message }));
 
-// If and only if the local file is TW-Classic(old) file, inject the patch enabling it to be saved with tiddlyfox-derived savers
-function injectExtensionScript(path) {
-  var script = document.createElement('script');
-  script.src = browser.extension.getURL(path); // use (browser || chrome) for cross-browser support
-  (document.head || document.documentElement).appendChild(script);
-  script.onload = script.remove;
+// $tw.customSaver (page-saver.js): asked with window.postMessage, answered the same way
+window.addEventListener('message', event => {
+  const ask = event.data;
+  if (event.source !== window || ask?.timimi !== 'save' || typeof ask.text !== 'string') return;
+  send(ask.text).then(answer => window.postMessage({ timimi: 'saved', id: ask.id, error: answer.ok ? null : answer.error }, '*'));
+});
+
+// TiddlyFox protocol, for TiddlyWiki 5 before 5.1.23 and for TiddlyWiki Classic: the page puts the
+// text into an element in #tiddlyfox-message-box and fires "tiddlyfox-save-file" on it. Only on
+// TiddlyWiki pages, so other pages (such as DifflyWiki) never get an extra element in their DOM.
+function isTiddlyWiki() {
+  const version = document.getElementById('versionArea');
+  return !!(document.querySelector('meta[name="application-name"][content="TiddlyWiki"]')
+    || (document.getElementById('storeArea') && version && /TiddlyWiki/.test(version.textContent)));
 }
 
-// Checking if the active tab is a local tiddlywiki file
-function checkTW() {
-  var results = {};
-  // Test for TiddlyWiki Classic
-  var versionArea = document.getElementById("versionArea");
-  results.isTiddlyWikiClassic =
-    document.location.protocol === "file:" &&
-    document.getElementById("storeArea") &&
-    (versionArea && /TiddlyWiki/.test(versionArea.textContent));
-  // Test for TiddlyWiki 5
-  var metaTags = document.getElementsByTagName("meta");
-  for (var t = 0; t < metaTags.length; t++) {
-    if (
-      metaTags[t].name === "application-name" &&
-      metaTags[t].content === "TiddlyWiki"
-    ) {
-      results.isTiddlyWiki5 = true;
-    }
+function watchMessageBox() {
+  if (!isTiddlyWiki()) return;
+  let box = document.getElementById('tiddlyfox-message-box');
+  if (!box) {
+    box = document.createElement('div');
+    box.id = 'tiddlyfox-message-box';
+    box.style.display = 'none';
+    document.body.appendChild(box);
   }
-  results.isTiddlyWiki = results.isTiddlyWikiClassic || results.isTiddlyWiki5;
-  // Test for file URI
-  if (document.location.protocol === "file:") {
-    results.isLocalFile = true;
-  }
-  return results;
-}
-
-// Loading settings from browser storage
-function getSettings() {
-  var getting = browser.storage.sync.get(["bpath", "bstrategy", "tohrecent", "tohlevel", "psint", "tint", "fint" ]);
-  getting.then(onGot, syncError);
-  function syncError(error) {
-    console.log(`Error in getting values from browser storage: ${error}`);
-  }
-  function onGot(item) {
-    timimisettings = item;
-    if (timimisettings.backup == "yes") {
-      console.log("Timimi: Backups enabled");
-      console.log("Timimi: Backup method: " + timimisettings.bstrategy);
-    }
-  }
-}
-
-
-
-// ----- START HERE -------- //
-
-// Check if the local file is a TW
-var checkTWResults = checkTW();
-
-// If it is a TW-Classic, then do @YakovL magic to save it
-if (checkTWResults.isTiddlyWikiClassic && checkTWResults.isLocalFile) {
-  getSettings();
-  injectExtensionScript('patch-classic-io.js');
-}
-
-// If it is a TW-5, then do extract settings and save it.
-if (checkTWResults.isTiddlyWiki && checkTWResults.isLocalFile) {
-  // Extract settings
-  getSettings();
-
-  // Build an area in the TW5 where TW5 can notify a save event. Code credits to @Jermolene
-  var messageBox = document.getElementById("tiddlyfox-message-box");
-  if (!messageBox) {
-    messageBox = document.createElement("div");
-    messageBox.id = "tiddlyfox-message-box";
-    messageBox.style.display = "none";
-    document.body.appendChild(messageBox);
-  }
-  // Attach the event handler to the message box
-  messageBox.addEventListener("tiddlyfox-save-file", onSaveTiddlyWiki, false);
-
-  function onSaveTiddlyWiki(event) {
-    tbackup = "false";
-    if (timimisettings.bstrategy == "timed") {
-      var now = new Date();
-      var diffMs = now - tlast;
-      var diffMins = Math.round(((diffMs % 86400000) % 3600000) / 60000);
-      if (diffMins >= timimisettings.tint) {
-        tbackup = "true";
-        tlast = now;
-        console.log("Timimi: Creating Timed Backup");
-      }
-    }
-
-    // Get the details from the message
-    var messageElement = event.target,
-      path = messageElement.getAttribute("data-tiddlyfox-path"),
-      content = messageElement.getAttribute("data-tiddlyfox-content"),
-      backupPath = messageElement.getAttribute("data-tiddlyfox-backup-path"),
-      messageId = "tiddlywiki-save-file-response-" + idGenerator++;
-
-    // Send the details to background script. Not using port because we need a promise and port.postMessage is not a promise
-    var sending = browser.runtime.sendMessage({
-      path: path,
-      messageId: idGenerator,
-      content: content,
-      backupPath: backupPath,
-      bpath: timimisettings.bpath,
-      bstrategy: timimisettings.bstrategy,
-      tohrecent: timimisettings.tohrecent,
-      tohlevel: timimisettings.tohlevel,
-      psint: timimisettings.psint,
-      fint: timimisettings.fint,
-      tbackup: tbackup
+  box.addEventListener('tiddlyfox-save-file', event => {
+    const message = event.target;
+    send(message.getAttribute('data-tiddlyfox-content') || '', message.getAttribute('data-tiddlyfox-path')).then(answer => {
+      message.remove();
+      // The protocol has no way to report an error back, so it is shown here
+      if (!answer.ok) return alert('Timimi could not save the wiki:\n' + answer.error);
+      message.dispatchEvent(new Event('tiddlyfox-have-saved-file', { bubbles: true }));
     });
-    sending.then(handleSent, handleError);
-
-    function handleSent(message) {
-      messageElement.parentNode.removeChild(messageElement);
-      console.log("Message ID is " + messageId);
-      var event = document.createEvent("Events");
-      event.initEvent("tiddlyfox-have-saved-file", true, false);
-      event.savedFilePath = path;
-      messageElement.dispatchEvent(event);
-    }
-
-    function handleError() {
-      console.log(`Error: ${error}`);
-    }
-  }
+  });
 }
 
-
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchMessageBox);
+else watchMessageBox();
