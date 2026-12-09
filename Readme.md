@@ -5,7 +5,7 @@
 
 ### Updates
 
-* December 2026 (3.0.0): Manifest V3 for Chrome and Firefox. Saves through TiddlyWiki's custom saver hook (`$tw.customSaver`), so TiddlyWiki 5.1.23+ and [DifflyWiki](https://github.com/IPv6/DifflyWiki) are supported; TiddlyFox-style saving stays for older TiddlyWiki 5 and TiddlyWiki Classic. The file written is taken from the page's own address, and the page is told "saved" only after the file is really written. Renamed to Timimi-D, so it installs next to the original Timimi without clashing: the host program is `timimi-d`, registered with browsers as `timimi_d` (browsers allow no `-` in host names), and the Firefox add-on ID is `timimi-d@ipv6.github.io`.
+* December 2026 (3.0.0): Manifest V3 for Chrome and Firefox. Saves through TiddlyWiki's custom saver hook (`$tw.customSaver`), so TiddlyWiki 5.1.23+ and [DifflyWiki](https://github.com/IPv6/DifflyWiki) are supported; TiddlyFox-style saving stays for older TiddlyWiki 5 and TiddlyWiki Classic. Renamed to Timimi-D, so extension installs next to the original Timimi without clashing.
 * April 27, 2020: Timimi now supports chrome, chromium, opera in addition to firefox
 * July 20, 2019: Thanks to the efforts by [@YakovL](https://github.com/YakovL), timimi has basic support for saving Tiddlywiki Classic too!
 
@@ -53,6 +53,8 @@ Everything below comes with each [GitHub release](https://github.com/IPv6/Timimi
 3. `content-script.js` passes the text to `background.js`, which works out the file from the page's `file://` address and sends it to the native host `timimi_d` (the Go program `timimi-d`, in `host/`), which writes it and the backups. A page can only ask for its own file, or an `.html`/`.htm` file in its own folder.
 
 The JavaScript is the same in `addon-chrome` and `addon-firefox`; only the manifests and icons differ.
+
+The file written is taken from the page's own address, and the page is told "saved" only after the file is really written.
 
 **The host program** (`host/`, plain Go with no dependencies) is started by the browser for each save and answers once, with `{"ok":true,"path":…,"backup":…}` or `{"ok":false,"error":…}`. It:
 
