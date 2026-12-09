@@ -13,7 +13,7 @@ permissions:
 jobs:
   release:
     # Go builds every system's programs from Linux, and signs the Apple silicon ones itself;
-    # without Apple's lipo, macOS gets separate Apple silicon (arm64) and Intel (amd64) packages
+    # without Apple's lipo, macOS gets separate Apple silicon (macos-silicon) and Intel (macos-intel) packages
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5

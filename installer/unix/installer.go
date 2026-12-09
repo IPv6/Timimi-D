@@ -14,6 +14,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"runtime"
 	"strconv"
@@ -66,6 +67,12 @@ func main() {
 		fail("could not find the installer's own folder: %v", err)
 	}
 	host := filepath.Join(filepath.Dir(here), "timimi-d")
+	// The Intel build runs on Apple silicon too (through Rosetta), only slower
+	if runtime.GOOS == "darwin" && runtime.GOARCH == "amd64" {
+		if out, err := exec.Command("sysctl", "-n", "sysctl.proc_translated").Output(); err == nil && strings.TrimSpace(string(out)) == "1" {
+			fmt.Println("Note: this Mac has Apple silicon, and this is the package for Intel Macs; the macos-silicon package suits it better.")
+		}
+	}
 	if _, err := os.Stat(host); err != nil {
 		fail("the timimi-d program should be next to the installer: %v", err)
 	}
@@ -79,11 +86,11 @@ func main() {
 		return
 	}
 	for _, t := range targets {
-		exec, manifest, err := install(t, host, runtime.GOOS, home)
+		program, manifest, err := install(t, host, runtime.GOOS, home)
 		if err != nil {
 			fail("%s: %v", t.name, err)
 		}
-		fmt.Printf("%s: %s\n  host program %s\n", t.name, manifest, exec)
+		fmt.Printf("%s: %s\n  host program %s\n", t.name, manifest, program)
 	}
 	fmt.Println("Done. In Chrome-type browsers, turn on \"Allow access to file URLs\" for the extension.")
 }
@@ -117,10 +124,23 @@ func (b browser) target(goos, home string) target {
 	return target{b.name, filepath.Join(home, b.folder(goos)), b.firefox, b.id == "firefox-snap"}
 }
 
-// Whether the browser seems to be used: its own settings folder exists
+// Whether the browser seems to be used: the folder with its own data exists. For Chrome-type
+// browsers that holds the host manifest folder; Firefox keeps its data apart from it.
 func (b browser) found(goos, home string) bool {
-	_, err := os.Stat(filepath.Dir(filepath.Join(home, b.folder(goos))))
+	_, err := os.Stat(filepath.Join(home, b.dataFolder(goos)))
 	return err == nil
+}
+
+func (b browser) dataFolder(goos string) string {
+	switch b.id + "/" + goos {
+	case "firefox/darwin":
+		return "Library/Application Support/Firefox"
+	case "firefox/linux":
+		return ".mozilla/firefox"
+	case "firefox-snap/linux":
+		return "snap/firefox"
+	}
+	return filepath.Dir(b.folder(goos))
 }
 
 // The browsers to install for, from the command line or, without arguments, by asking

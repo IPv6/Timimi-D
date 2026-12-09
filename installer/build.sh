@@ -3,8 +3,8 @@
 # into dist/ (the release workflow in .github/workflows publishes these files):
 #   timimi-d-<version>-macos.tar.gz          host + installer, universal (Apple silicon and Intel),
 #                                            when Apple's lipo is there (on a Mac); otherwise
-#   timimi-d-<version>-macos-arm64.tar.gz    for Apple silicon (Go signs these programs itself) and
-#   timimi-d-<version>-macos-amd64.tar.gz    for Intel Macs, which run unsigned programs
+#   timimi-d-<version>-macos-silicon.tar.gz  for Apple silicon (Go signs these programs itself) and
+#   timimi-d-<version>-macos-intel.tar.gz    for Intel Macs, which run unsigned programs
 #   timimi-d-<version>-linux-amd64.tar.gz    host + installer
 #   timimi-d-<version>-linux-arm64.tar.gz    host + installer
 #   Timimi-D-Setup-<version>.exe             Windows setup, if makensis (NSIS) is installed;
@@ -53,8 +53,8 @@ unix_package() {
 if command -v lipo >/dev/null 2>&1; then
   unix_package "timimi-d-$version-macos" darwin arm64 amd64
 else
-  unix_package "timimi-d-$version-macos-arm64" darwin arm64
-  unix_package "timimi-d-$version-macos-amd64" darwin amd64
+  unix_package "timimi-d-$version-macos-silicon" darwin arm64
+  unix_package "timimi-d-$version-macos-intel" darwin amd64
 fi
 unix_package "timimi-d-$version-linux-amd64" linux amd64
 unix_package "timimi-d-$version-linux-arm64" linux arm64

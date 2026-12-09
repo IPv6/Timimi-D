@@ -57,7 +57,7 @@ func TestArguments(t *testing.T) {
 
 func TestAskDefaultsToFoundBrowsers(t *testing.T) {
 	home := t.TempDir()
-	os.MkdirAll(filepath.Join(home, ".mozilla"), 0755)
+	os.MkdirAll(filepath.Join(home, ".mozilla", "firefox"), 0755)
 	var out strings.Builder
 	got, err := chooseTargets(nil, "linux", home, strings.NewReader("\n"), &out)
 	if err != nil || len(got) != 1 || !got[0].firefox {
@@ -103,5 +103,23 @@ func TestManifestKeepsOddPathsIntact(t *testing.T) {
 	json.Unmarshal(manifestJSON(target{}, "/home/o'neil & co/timimi"), &m)
 	if m["path"] != "/home/o'neil & co/timimi" {
 		t.Errorf("path %v", m["path"])
+	}
+}
+
+func TestFirefoxFoundByItsDataFolder(t *testing.T) {
+	home := t.TempDir()
+	firefox, _ := byID(available("darwin"), "firefox")
+	if firefox.found("darwin", home) {
+		t.Fatal("found without its data")
+	}
+	// Firefox on macOS keeps its data in "Firefox", and its host manifests in "Mozilla"
+	os.MkdirAll(filepath.Join(home, "Library/Application Support/Firefox"), 0755)
+	if !firefox.found("darwin", home) {
+		t.Error("not found on macOS")
+	}
+	chrome, _ := byID(available("darwin"), "chrome")
+	os.MkdirAll(filepath.Join(home, "Library/Application Support/Google/Chrome"), 0755)
+	if !chrome.found("darwin", home) {
+		t.Error("Chrome not found")
 	}
 }
