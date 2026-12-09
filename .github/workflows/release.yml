@@ -12,8 +12,9 @@ permissions:
 
 jobs:
   release:
-    # macOS has lipo and codesign, needed for the universal macOS build; Go cross-builds the rest
-    runs-on: macos-latest
+    # Go builds every system's programs from Linux, and signs the Apple silicon ones itself;
+    # without Apple's lipo, macOS gets separate Apple silicon (arm64) and Intel (amd64) packages
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
 
@@ -23,7 +24,7 @@ jobs:
           cache: false
 
       - name: Install NSIS (for the Windows setup)
-        run: brew install makensis
+        run: sudo apt-get update && sudo apt-get install -y nsis
 
       - name: Test
         run: |

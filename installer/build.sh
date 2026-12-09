@@ -1,7 +1,10 @@
 #!/bin/sh
 # Builds the timimi-d host program and packages it with its installers, plus the extensions,
 # into dist/ (the release workflow in .github/workflows publishes these files):
-#   timimi-d-<version>-macos.tar.gz          host + installer, universal (Apple silicon and Intel)
+#   timimi-d-<version>-macos.tar.gz          host + installer, universal (Apple silicon and Intel),
+#                                            when Apple's lipo is there (on a Mac); otherwise
+#   timimi-d-<version>-macos-arm64.tar.gz    for Apple silicon (Go signs these programs itself) and
+#   timimi-d-<version>-macos-amd64.tar.gz    for Intel Macs, which run unsigned programs
 #   timimi-d-<version>-linux-amd64.tar.gz    host + installer
 #   timimi-d-<version>-linux-arm64.tar.gz    host + installer
 #   Timimi-D-Setup-<version>.exe             Windows setup, if makensis (NSIS) is installed;

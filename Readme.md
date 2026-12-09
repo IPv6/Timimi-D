@@ -33,7 +33,7 @@ Everything below comes with each [GitHub release](https://github.com/IPv6/Timimi
 
 1. Install the extension: in Chrome-type browsers unzip `timimi-d-<version>-chrome-extension.zip`, load the folder as an unpacked extension and turn on "Allow access to file URLs" in its details. In Firefox, load `timimi-d-<version>-firefox.xpi` (unsigned: a temporary add-on, or Firefox Developer Edition/Nightly).
 2. Install the host program:
-   * **macOS / Linux:** unpack `timimi-d-<version>-macos.tar.gz` or `timimi-d-<version>-linux-<arch>.tar.gz` and run `./timimi-d-installer`. It offers Chrome, Chromium, Edge, Brave and Firefox (Enter installs for all browsers it finds), or takes them as arguments (`./timimi-d-installer chrome firefox`). For a browser started with its own `--user-data-dir`, run `./timimi-d-installer --dir <that folder>`.
+   * **macOS / Linux:** unpack `timimi-d-<version>-macos-arm64.tar.gz` (Apple silicon), `timimi-d-<version>-macos-amd64.tar.gz` (Intel Mac) or `timimi-d-<version>-linux-<arch>.tar.gz` and run `./timimi-d-installer`. It offers Chrome, Chromium, Edge, Brave and Firefox (Enter installs for all browsers it finds), or takes them as arguments (`./timimi-d-installer chrome firefox`). For a browser started with its own `--user-data-dir`, run `./timimi-d-installer --dir <that folder>`.
    * **Windows:** run `Timimi-D-Setup-<version>.exe`. It installs for your account only (no admin rights) and registers the host with Chrome, Chromium, Edge, Brave and Firefox. Building it needs NSIS (`makensis`); without it, `dist/windows/` holds everything to run `makensis -DVERSION=<version> timimi-d.nsi` later.
 
 * The original project's site: https://ibnishak.github.io/Timimi/
