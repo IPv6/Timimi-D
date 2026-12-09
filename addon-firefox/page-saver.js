@@ -1,4 +1,4 @@
-// Timimi, in the page itself (content script in the "MAIN" world, at document_start).
+// Timimi-D, in the page itself (content script in the "MAIN" world, at document_start).
 // Offers TiddlyWiki's "custom saver" hook, $tw.customSaver.save(text, method, callback), the way
 // TiddlyStow does. TiddlyWiki 5.1.23 and later pick it up when they start, and so does DifflyWiki.
 // It only passes the text on: content-script.js (the extension's own world) takes it from here.

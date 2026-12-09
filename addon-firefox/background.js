@@ -1,5 +1,5 @@
-// Timimi background: receives saves from wiki pages (content-script.js) and hands them to the
-// native "timimi" host program, which writes the file and its backups on disk.
+// Timimi-D background: receives saves from wiki pages (content-script.js) and hands them to the
+// native "timimi_d" host program (host names allow no "-"), which writes the file and its backups on disk.
 // The file to write comes from the address of the page that asked, never from the page's text.
 const api = globalThis.browser ?? globalThis.chrome;
 
@@ -51,21 +51,16 @@ async function save(text, pageUrl, wanted) {
   const timedBackup = settings.bstrategy === 'timed' && now - (stored[timedKey] || 0) >= Number(settings.tint) * 60000;
   await api.storage.local.set({ [countKey]: messageId, ...(timedBackup ? { [timedKey]: now } : {}) });
 
-  const reply = await api.runtime.sendNativeMessage('timimi', {
+  const reply = await api.runtime.sendNativeMessage('timimi_d', {
     path, content: text, messageId,
     bpath: settings.bpath, bstrategy: settings.bstrategy, tbackup: String(timedBackup),
     tohrecent: String(settings.tohrecent), tohlevel: String(settings.tohlevel),
     psint: String(settings.psint), fint: String(settings.fint),
   });
-  // This host answers {ok, path, backup, warning, error}; older ones a sentence such as
-  // "Timimi host successfully saved ..." or "Timimi Host Error: ..."
-  if (reply && typeof reply === 'object') {
-    if (!reply.ok) throw new Error(reply.error || 'the host could not save the file');
-    if (reply.warning) notify('Timimi backup FAILED', reply.warning);
-    return `saved ${reply.path}` + (reply.backup ? `, backup ${reply.backup}` : '');
-  }
-  if (typeof reply !== 'string' || /^Timimi Host Error/i.test(reply)) throw new Error(String(reply));
-  return reply;
+  // The host answers {ok, path, backup, warning, error}
+  if (!reply?.ok) throw new Error(reply?.error || 'the host could not save the file');
+  if (reply.warning) notify('Timimi-D backup FAILED', reply.warning);
+  return `saved ${reply.path}` + (reply.backup ? `, backup ${reply.backup}` : '');
 }
 
 function notify(title, message) {
@@ -84,8 +79,8 @@ api.runtime.onMessage.addListener((request, sender, sendResponse) => {
     message => sendResponse({ ok: true, message }),
     error => {
       const message = String(error?.message || error);
-      console.error('Timimi:', message);
-      notify('Timimi save FAILED', message);
+      console.error('Timimi-D:', message);
+      notify('Timimi-D save FAILED', message);
       sendResponse({ ok: false, error: message });
     },
   );

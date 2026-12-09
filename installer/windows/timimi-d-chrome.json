@@ -1,0 +1,9 @@
+{
+  "name": "timimi_d",
+  "description": "Timimi-D: saves TiddlyWiki and DifflyWiki files",
+  "path": "timimi-d.exe",
+  "type": "stdio",
+  "allowed_origins": [
+    "chrome-extension://agidmgmlefjhipghjcnhajklenplpmne/"
+  ]
+}

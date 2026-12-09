@@ -1,0 +1,46 @@
+# Builds the host program with its installers (macOS, Linux, Windows) and the extensions, and
+# publishes them as a GitHub release. Started by hand only: Actions tab > Release > Run workflow.
+# The version is <major>.<minor> from addon-chrome/manifest.json, then this workflow's run
+# number: manifest 3.0.0 on run 17 gives version 3.0.17 and the release tag v3.0.17.
+name: Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    # macOS has lipo and codesign, needed for the universal macOS build; Go cross-builds the rest
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version: stable
+          cache: false
+
+      - name: Install NSIS (for the Windows setup)
+        run: brew install makensis
+
+      - name: Test
+        run: |
+          (cd host && go test ./...)
+          (cd installer/unix && go test ./...)
+
+      - name: Version
+        run: |
+          base=$(sed -n 's/.*"version": *"\([0-9]*\.[0-9]*\).*/\1/p' addon-chrome/manifest.json)
+          echo "VERSION=$base.$GITHUB_RUN_NUMBER" >> "$GITHUB_ENV"
+
+      - name: Build
+        run: installer/build.sh "$VERSION"
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "v$VERSION" --target "$GITHUB_SHA" --title "Timimi-D $VERSION" --generate-notes
+          dist/*.tar.gz dist/*.exe dist/*.zip dist/*.xpi

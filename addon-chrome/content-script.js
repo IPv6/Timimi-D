@@ -1,4 +1,4 @@
-// Timimi, between the page and the extension (content script in the extension's own world).
+// Timimi-D, between the page and the extension (content script in the extension's own world).
 // Takes saves from the page and passes them to background.js; the page itself never gets
 // extension APIs. Which file is written is decided in background.js from the page's own address.
 const api = globalThis.browser ?? globalThis.chrome;
@@ -35,7 +35,7 @@ function watchMessageBox() {
     send(message.getAttribute('data-tiddlyfox-content') || '', message.getAttribute('data-tiddlyfox-path')).then(answer => {
       message.remove();
       // The protocol has no way to report an error back, so it is shown here
-      if (!answer.ok) return alert('Timimi could not save the wiki:\n' + answer.error);
+      if (!answer.ok) return alert('Timimi-D could not save the wiki:\n' + answer.error);
       message.dispatchEvent(new Event('tiddlyfox-have-saved-file', { bubbles: true }));
     });
   });

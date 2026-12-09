@@ -10,7 +10,7 @@ function saveOptions(e) {
     const icons = api.runtime.getManifest().icons || {};
     api.notifications.create({
       "type": "basic",
-      "title": "Timimi preferences SAVED",
+      "title": "Timimi-D preferences SAVED",
       "iconUrl": api.runtime.getURL(Object.values(icons)[0] || ""),
       "message": "They apply from the next save on"
     });

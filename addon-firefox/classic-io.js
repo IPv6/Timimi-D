@@ -1,4 +1,4 @@
-// Timimi, in the page itself (content script in the "MAIN" world, at document_idle), for
+// Timimi-D, in the page itself (content script in the "MAIN" world, at document_idle), for
 // TiddlyWiki Classic only. Classic saves through mozillaSaveFile(); this version sends the text
 // through the TiddlyFox message box (see content-script.js). It runs after the page's own scripts,
 // because Classic defines its own mozillaSaveFile that has to be replaced.

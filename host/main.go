@@ -1,4 +1,4 @@
-// Timimi host: the browser starts it for every save (native messaging). It reads one message
+// Timimi-D host: the browser starts it for every save (native messaging). It reads one message
 // (a 4-byte length, then JSON) on stdin, writes the wiki and maybe a backup of it, and answers
 // with exactly one message: {"ok":true,"path":...,"backup":...} or {"ok":false,"error":...}.
 package main
@@ -119,7 +119,7 @@ func writeAtomic(path string, data []byte) error {
 		}
 		mode = info.Mode().Perm()
 	}
-	tmp, err := os.CreateTemp(filepath.Dir(path), "."+filepath.Base(path)+".timimi-*")
+	tmp, err := os.CreateTemp(filepath.Dir(path), "."+filepath.Base(path)+".timimi-d-*")
 	if err != nil {
 		return err
 	}

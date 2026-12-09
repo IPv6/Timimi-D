@@ -1,11 +1,11 @@
-// Timimi installer for macOS and Linux. Copies the timimi host program (found next to this
+// Timimi-D installer for macOS and Linux. Copies the timimi-d host program (found next to this
 // installer) into the user's folder and registers it with browsers by writing their
-// timimi.json host manifest.
+// timimi_d.json host manifest (browsers allow no "-" in host names).
 //
-//	timimi-installer                     asks which browsers
-//	timimi-installer chrome firefox      installs for these browsers
-//	timimi-installer --dir <folder>      for a Chrome-type browser started with --user-data-dir=<folder>
-//	timimi-installer --list              shows the browsers it knows
+//	timimi-d-installer                     asks which browsers
+//	timimi-d-installer chrome firefox      installs for these browsers
+//	timimi-d-installer --dir <folder>      for a Chrome-type browser started with --user-data-dir=<folder>
+//	timimi-d-installer --list              shows the browsers it knows
 package main
 
 import (
@@ -20,12 +20,12 @@ import (
 	"strings"
 )
 
-// Extensions allowed to start the host: Chrome Web Store and unpacked (pinned by the manifest key)
-var chromeOrigins = []string{
-	"chrome-extension://mnggafnmmhdoplbffagjihajeeikgbcg/",
-	"chrome-extension://agidmgmlefjhipghjcnhajklenplpmne/",
-}
-var firefoxExtensions = []string{"timimi@tesseract.io"}
+// The host's name as browsers know it, and the extensions allowed to start it (the Chrome ID is
+// pinned by the "key" in the extension's manifest)
+const hostName = "timimi_d"
+
+var chromeOrigins = []string{"chrome-extension://agidmgmlefjhipghjcnhajklenplpmne/"}
+var firefoxExtensions = []string{"timimi-d@ipv6.github.io"}
 
 type browser struct {
 	id, name string
@@ -65,9 +65,9 @@ func main() {
 	if err != nil {
 		fail("could not find the installer's own folder: %v", err)
 	}
-	host := filepath.Join(filepath.Dir(here), "timimi")
+	host := filepath.Join(filepath.Dir(here), "timimi-d")
 	if _, err := os.Stat(host); err != nil {
-		fail("the timimi program should be next to the installer: %v", err)
+		fail("the timimi-d program should be next to the installer: %v", err)
 	}
 
 	targets, err := chooseTargets(os.Args[1:], runtime.GOOS, home, os.Stdin, os.Stdout)
@@ -89,7 +89,7 @@ func main() {
 }
 
 func fail(format string, args ...interface{}) {
-	fmt.Fprintf(os.Stderr, "Timimi installer: "+format+"\n", args...)
+	fmt.Fprintf(os.Stderr, "Timimi-D installer: "+format+"\n", args...)
 	os.Exit(1)
 }
 
@@ -171,7 +171,7 @@ func byID(list []browser, id string) (browser, bool) {
 
 func ask(list []browser, goos, home string, in io.Reader, out io.Writer) ([]target, error) {
 	var found []target
-	fmt.Fprintln(out, "Install Timimi for which browsers?")
+	fmt.Fprintln(out, "Install Timimi-D for which browsers?")
 	for i, b := range list {
 		mark := ""
 		if b.found(goos, home) {
@@ -202,18 +202,18 @@ func ask(list []browser, goos, home string, in io.Reader, out io.Writer) ([]targ
 // Where the host program goes. Snap Firefox can only start programs inside its own folder.
 func execPath(t target, goos, home string) string {
 	if t.snap {
-		return filepath.Join(home, "snap/firefox/common/.mozilla/timimi/timimi")
+		return filepath.Join(home, "snap/firefox/common/.mozilla/timimi-d/timimi-d")
 	}
 	if goos == "darwin" {
-		return filepath.Join(home, "Library/Application Support/timimi/timimi")
+		return filepath.Join(home, "Library/Application Support/timimi-d/timimi-d")
 	}
-	return filepath.Join(home, ".local/share/timimi/timimi")
+	return filepath.Join(home, ".local/share/timimi-d/timimi-d")
 }
 
 func manifestJSON(t target, exec string) []byte {
 	m := map[string]interface{}{
-		"name":        "timimi",
-		"description": "Timimi: saves TiddlyWiki and DifflyWiki files",
+		"name":        hostName,
+		"description": "Timimi-D: saves TiddlyWiki and DifflyWiki files",
 		"path":        exec,
 		"type":        "stdio",
 	}
@@ -231,7 +231,7 @@ func install(t target, host, goos, home string) (exec, manifest string, err erro
 	if err = copyFile(host, exec, 0755); err != nil {
 		return
 	}
-	manifest = filepath.Join(t.dir, "timimi.json")
+	manifest = filepath.Join(t.dir, hostName+".json")
 	err = writeFile(manifest, manifestJSON(t, exec), 0644)
 	return
 }

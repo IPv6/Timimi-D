@@ -32,21 +32,21 @@ func atoiAtLeast(s string, min, def int) int {
 	return n
 }
 
-// Errors go to timimi.log in the user's cache folder (~/Library/Caches/timimi on macOS,
-// ~/.cache/timimi on Linux, %LocalAppData%\timimi on Windows)
+// Errors go to timimi-d.log in the user's cache folder (~/Library/Caches/timimi-d on macOS,
+// ~/.cache/timimi-d on Linux, %LocalAppData%\timimi-d on Windows)
 func logerr(message string) {
 	dir, err := os.UserCacheDir()
 	if err != nil {
 		dir = os.TempDir()
 	}
-	dir = filepath.Join(dir, "timimi")
+	dir = filepath.Join(dir, "timimi-d")
 	if os.MkdirAll(dir, 0755) != nil {
 		return
 	}
-	f, err := os.OpenFile(filepath.Join(dir, "timimi.log"), os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
+	f, err := os.OpenFile(filepath.Join(dir, "timimi-d.log"), os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
 	if err != nil {
 		return
 	}
 	defer f.Close()
-	log.New(f, "Timimi ", log.LstdFlags).Println(message)
+	log.New(f, "Timimi-D ", log.LstdFlags).Println(message)
 }

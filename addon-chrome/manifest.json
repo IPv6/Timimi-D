@@ -1,6 +1,6 @@
 {
     "manifest_version": 3,
-    "name": "timimi",
+    "name": "Timimi-D",
     "description": "Saves TiddlyWiki and DifflyWiki files opened from disk straight back into the same file",
     "version": "3.0.0",
     "author": "Rizwan Ishak",
@@ -16,7 +16,7 @@
     },
     "action": {
         "default_icon": "icons/icon16.png",
-        "default_title": "Timimi settings"
+        "default_title": "Timimi-D settings"
     },
     "content_scripts": [
         {

@@ -13,13 +13,13 @@ func TestPlaces(t *testing.T) {
 	tables := []struct {
 		goos, id, exec, dir string
 	}{
-		{"darwin", "chrome", "/home/richie/Library/Application Support/timimi/timimi", "/home/richie/Library/Application Support/Google/Chrome/NativeMessagingHosts"},
-		{"darwin", "chromium", "/home/richie/Library/Application Support/timimi/timimi", "/home/richie/Library/Application Support/Chromium/NativeMessagingHosts"},
-		{"darwin", "firefox", "/home/richie/Library/Application Support/timimi/timimi", "/home/richie/Library/Application Support/Mozilla/NativeMessagingHosts"},
-		{"linux", "chrome", "/home/richie/.local/share/timimi/timimi", "/home/richie/.config/google-chrome/NativeMessagingHosts"},
-		{"linux", "chromium", "/home/richie/.local/share/timimi/timimi", "/home/richie/.config/chromium/NativeMessagingHosts"},
-		{"linux", "firefox", "/home/richie/.local/share/timimi/timimi", "/home/richie/.mozilla/native-messaging-hosts"},
-		{"linux", "firefox-snap", "/home/richie/snap/firefox/common/.mozilla/timimi/timimi", "/home/richie/snap/firefox/common/.mozilla/native-messaging-hosts"},
+		{"darwin", "chrome", "/home/richie/Library/Application Support/timimi-d/timimi-d", "/home/richie/Library/Application Support/Google/Chrome/NativeMessagingHosts"},
+		{"darwin", "chromium", "/home/richie/Library/Application Support/timimi-d/timimi-d", "/home/richie/Library/Application Support/Chromium/NativeMessagingHosts"},
+		{"darwin", "firefox", "/home/richie/Library/Application Support/timimi-d/timimi-d", "/home/richie/Library/Application Support/Mozilla/NativeMessagingHosts"},
+		{"linux", "chrome", "/home/richie/.local/share/timimi-d/timimi-d", "/home/richie/.config/google-chrome/NativeMessagingHosts"},
+		{"linux", "chromium", "/home/richie/.local/share/timimi-d/timimi-d", "/home/richie/.config/chromium/NativeMessagingHosts"},
+		{"linux", "firefox", "/home/richie/.local/share/timimi-d/timimi-d", "/home/richie/.mozilla/native-messaging-hosts"},
+		{"linux", "firefox-snap", "/home/richie/snap/firefox/common/.mozilla/timimi-d/timimi-d", "/home/richie/snap/firefox/common/.mozilla/native-messaging-hosts"},
 	}
 	for _, table := range tables {
 		b, ok := byID(available(table.goos), table.id)
@@ -76,7 +76,7 @@ func TestAskDefaultsToFoundBrowsers(t *testing.T) {
 }
 
 func TestInstall(t *testing.T) {
-	home, src := t.TempDir(), filepath.Join(t.TempDir(), "timimi")
+	home, src := t.TempDir(), filepath.Join(t.TempDir(), "timimi-d")
 	os.WriteFile(src, []byte("program"), 0644)
 	for _, id := range []string{"chrome", "firefox"} {
 		b, _ := byID(available("linux"), id)
@@ -89,7 +89,7 @@ func TestInstall(t *testing.T) {
 		}
 		var m map[string]interface{}
 		data, _ := os.ReadFile(manifest)
-		if err := json.Unmarshal(data, &m); err != nil || m["path"] != exec || m["name"] != "timimi" {
+		if err := json.Unmarshal(data, &m); err != nil || m["path"] != exec || m["name"] != "timimi_d" || filepath.Base(manifest) != "timimi_d.json" {
 			t.Errorf("%s manifest %s: %v", id, data, err)
 		}
 		if _, ok := m["allowed_extensions"]; ok != (id == "firefox") {

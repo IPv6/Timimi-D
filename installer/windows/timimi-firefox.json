@@ -1,9 +1,0 @@
-{
-  "name": "timimi",
-  "description": "Timimi: saves TiddlyWiki and DifflyWiki files",
-  "path": "timimi.exe",
-  "type": "stdio",
-  "allowed_extensions": [
-    "timimi@tesseract.io"
-  ]
-}
