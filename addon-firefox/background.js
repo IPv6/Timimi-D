@@ -57,16 +57,22 @@ async function save(text, pageUrl, wanted) {
     tohrecent: String(settings.tohrecent), tohlevel: String(settings.tohlevel),
     psint: String(settings.psint), fint: String(settings.fint),
   });
-  // The host answers "Timimi host successfully saved ..." or "Timimi Host Error: ..."
+  // This host answers {ok, path, backup, warning, error}; older ones a sentence such as
+  // "Timimi host successfully saved ..." or "Timimi Host Error: ..."
+  if (reply && typeof reply === 'object') {
+    if (!reply.ok) throw new Error(reply.error || 'the host could not save the file');
+    if (reply.warning) notify('Timimi backup FAILED', reply.warning);
+    return `saved ${reply.path}` + (reply.backup ? `, backup ${reply.backup}` : '');
+  }
   if (typeof reply !== 'string' || /^Timimi Host Error/i.test(reply)) throw new Error(String(reply));
   return reply;
 }
 
-function notifyFailure(message) {
+function notify(title, message) {
   const icons = api.runtime.getManifest().icons || {};
   api.notifications.create({
     type: 'basic',
-    title: 'Timimi save FAILED',
+    title,
     iconUrl: api.runtime.getURL(Object.values(icons)[0] || ''),
     message,
   });
@@ -79,7 +85,7 @@ api.runtime.onMessage.addListener((request, sender, sendResponse) => {
     error => {
       const message = String(error?.message || error);
       console.error('Timimi:', message);
-      notifyFailure(message);
+      notify('Timimi save FAILED', message);
       sendResponse({ ok: false, error: message });
     },
   );

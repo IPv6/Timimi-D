@@ -4,9 +4,24 @@ import (
 	"fmt"
 	"math"
 	"path/filepath"
-	"strconv"
 	"time"
 )
+
+// The backup file name for this save, if the chosen strategy makes one now. Numbers from the
+// settings below 1 (which used to crash the host) fall back to the defaults of the settings page.
+func backupName(data indata, path string) (string, bool) {
+	switch data.Bstrategy {
+	case "toh":
+		return toh(path, atoiAtLeast(data.Tohlevel, 3, 8), atoiAtLeast(data.Tohrecent, 1, 5), data.MessageID)
+	case "timed":
+		return timed(data.TBackup, path)
+	case "psave":
+		return psave(data.Psint, path, data.MessageID)
+	case "fifo":
+		return fifo(data.Fint, data.MessageID, path)
+	}
+	return "", false
+}
 
 func timed(tbackup, path string) (string, bool) {
 	if tbackup == "true" {
@@ -16,8 +31,7 @@ func timed(tbackup, path string) (string, bool) {
 }
 
 func psave(psint, path string, mid int) (string, bool) {
-	// TODO: Ensure that psint is an integer
-	pint, _ := strconv.Atoi(psint)
+	pint := atoiAtLeast(psint, 1, 10)
 	if mid%pint == 0 {
 		return buildfname(path, ""), true
 	}
@@ -54,7 +68,7 @@ func buildfname(path, uniq string) string {
 }
 
 func fifo(fifoint string, mid int, path string) (string, bool) {
-	fint, _ := strconv.Atoi(fifoint)
+	fint := atoiAtLeast(fifoint, 1, 5)
 	b := mid % fint
 	return buildfname(path, fmt.Sprintf("Backup-%d", b)), true
 }

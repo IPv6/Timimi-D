@@ -1,30 +1,18 @@
 package main
 
 import (
-	"encoding/json"
 	"log"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
-
-	"github.com/gen2brain/beeep"
 )
-
-func ensuredir(dir string) error {
-	if _, err := os.Stat(dir); os.IsNotExist(err) {
-		return os.MkdirAll(dir, 0777)
-	}
-	return nil
-}
-
-func notifier() {
-	beeep.Notify("Error!", "Error while saving data by Timimi Host. Please check error.log for details", "")
-}
 
 func filenameWithoutExtension(fn string) string {
 	return strings.TrimSuffix(fn, filepath.Ext(fn))
 }
 
+// The backup folder: next to the wiki, a folder relative to the wiki's, or an absolute one
 func setbackuppath(bpath, path string) string {
 	if bpath == "" {
 		return filepath.Dir(path)
@@ -35,21 +23,30 @@ func setbackuppath(bpath, path string) string {
 	}
 }
 
-func unmarshdata(msg []byte) (indata, error) {
-	var data indata
-	err := json.Unmarshal(msg, &data)
-	if err != nil || data.Path == "" {
-		return indata{}, err
+// A number from the settings, or def when it is missing, not a number or below min
+func atoiAtLeast(s string, min, def int) int {
+	n, err := strconv.Atoi(strings.TrimSpace(s))
+	if err != nil || n < min {
+		return def
 	}
-	return data, nil
+	return n
 }
 
-func logerr(a string, b string) {
-	f, err := os.OpenFile("timimi.log", os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
+// Errors go to timimi.log in the user's cache folder (~/Library/Caches/timimi on macOS,
+// ~/.cache/timimi on Linux, %LocalAppData%\timimi on Windows)
+func logerr(message string) {
+	dir, err := os.UserCacheDir()
 	if err != nil {
-		log.Println(err)
+		dir = os.TempDir()
+	}
+	dir = filepath.Join(dir, "timimi")
+	if os.MkdirAll(dir, 0755) != nil {
+		return
+	}
+	f, err := os.OpenFile(filepath.Join(dir, "timimi.log"), os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
+	if err != nil {
+		return
 	}
 	defer f.Close()
-	logger := log.New(f, "Timimi", log.LstdFlags)
-	logger.Println(a, b)
+	log.New(f, "Timimi ", log.LstdFlags).Println(message)
 }

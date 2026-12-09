@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/binary"
+	"fmt"
 	"io"
 )
 
@@ -29,14 +30,14 @@ func receive(reader io.Reader) ([]byte, error) {
 		return nil, err
 	}
 
-	// Return if no message
-	if length == 0 {
-		return nil, nil
+	// A wiki is never this big: a wrong length would only make the host allocate it
+	if length > 1<<30 {
+		return nil, fmt.Errorf("message too long: %d bytes", length)
 	}
 
 	// Read message body
 	received := make([]byte, length)
-	if n, err := io.ReadFull(reader, received); err != nil || n != len(received) {
+	if _, err := io.ReadFull(reader, received); err != nil {
 		return nil, err
 	}
 	return received, nil
