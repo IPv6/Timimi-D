@@ -1,5 +1,5 @@
 <p align="center">
-<img src="https://raw.githubusercontent.com/IPv6/Timimi-D/blob/master/resources/logo.png" width=400/>
+<img src="https://raw.githubusercontent.com/IPv6/Timimi-D/master/resources/logo.png" width=400/>
 </p>
 <h2 align="center">Webextensions for Tiddlywiki and DifflyWiki</h2>
 
