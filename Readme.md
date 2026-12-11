@@ -1,17 +1,17 @@
 <p align="center">
 <img src="https://raw.githubusercontent.com/IPv6/Timimi-D/master/resources/logo.png" width=400/>
 </p>
-<h2 align="center">Webextensions for Tiddlywiki and DifflyWiki</h2>
+<h2 align="center">Webextension for TiddlyWiki and DifflyWiki</h2>
 
 ### Updates
 
 * December 2026 (3.0.0): Manifest V3 for Chrome and Firefox. Saves through TiddlyWiki's custom saver hook (`$tw.customSaver`), so TiddlyWiki 5.1.23+ and [DifflyWiki](https://github.com/IPv6/DifflyWiki) are supported; TiddlyFox-style saving stays for older TiddlyWiki 5 and TiddlyWiki Classic. Renamed to Timimi-D, so extension installs next to the original Timimi without clashing.
 * April 27, 2020: Timimi now supports chrome, chromium, opera in addition to firefox
-* July 20, 2019: Thanks to the efforts by [@YakovL](https://github.com/YakovL), timimi has basic support for saving Tiddlywiki Classic too!
+* July 20, 2019: Thanks to the efforts by [@YakovL](https://github.com/YakovL), timimi has basic support for saving TiddlyWiki Classic too!
 
 ### Intro
 
-Timimi-D is a browser extension that allows user to save standalone Tiddlywiki (both TW5 and TW-Classic) and [DifflyWiki](https://github.com/IPv6/DifflyWiki). In addition, Timimi-D also provides ability to backup the Tiddlywiki/DifflyWiki files to a path of user's choice. It is a fork of [Timimi](https://github.com/ibnishak/Timimi) by Rizwan Ishak.
+Timimi-D is a browser extension that allows user to save standalone TiddlyWiki (both TW5 and TW-Classic) and [DifflyWiki](https://github.com/IPv6/DifflyWiki). In addition, Timimi-D also provides ability to backup the TiddlyWiki/DifflyWiki files to a path of user's choice. It is a fork of [Timimi](https://github.com/ibnishak/Timimi) by Rizwan Ishak.
 
 ### Supported browsers
 
@@ -42,7 +42,7 @@ Everything below comes with each [GitHub release](https://github.com/IPv6/Timimi
 * General usage (backups, etc) is same as with Timimi: https://ibnishak.github.io/Timimi/
 
 * Pros: User can install and forget. No need to run a server, does not require continued user interactions
-* Pros: Standalone DifflyWikis/Tiddlywikis can be saved anywhere in the filesystem where you have permission to save files.
+* Pros: Standalone DifflyWikis/TiddlyWikis can be saved anywhere in the filesystem where you have permission to save files.
 * Pros: 4 different backup strategies
 * Cons: Cannot be used in Android (use [Tiddloid](https://github.com/donmor/Tiddloid) instead)
 
