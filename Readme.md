@@ -65,8 +65,6 @@ The file written is taken from the page's own address, and the page is told "sav
 
 Build it with `go build` in `host/`; `go test` runs its tests.
 
-**Chrome extension ID.** `addon-chrome/manifest.json` carries a public `key`, so the unpacked extension always gets the ID `agidmgmlefjhipghjcnhajklenplpmne`, wherever its folder is. The installers allow only that ID. The matching private key (`chrome-extension-key.pem`) is not in git. To publish in the Chrome Web Store, remove `key` before uploading and add the store's ID to the installers' allowed list.
-
 **Chrome profiles.** Chrome looks for the host's manifest (`timimi_d.json`) in `NativeMessagingHosts` inside its user data folder, so all profiles of one Chrome share it. A Chrome started with another `--user-data-dir` needs its own copy there, or one installed for all users (`/Library/Google/Chrome/NativeMessagingHosts/` on macOS, `/etc/opt/chrome/native-messaging-hosts/` on Linux). On Windows the host is registered per user in the registry, which every profile sees.
 
 **Browser settings.** Chrome: turn on "Allow access to file URLs" for the extension. Firefox: the add-on needs access to `file:///*`; if it is not granted at install, grant it in the add-on's Permissions tab.
